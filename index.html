@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birds Encyclopedia Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Poppins, sans-serif;background:#000;color:#fff;overflow-x:hidden}
+header{padding:20px;text-align:center;font-size:2em;border-bottom:2px solid red;letter-spacing:2px}/* Animated gradient border glow */ body::before{ content:"";position:fixed;inset:0;border:2px solid transparent; background:linear-gradient(90deg, transparent, red, transparent) border-box; -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:glow 3s linear infinite;pointer-events:none } @keyframes glow{0%{opacity:.3}50%{opacity:1}100%{opacity:.3}}
+
+
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:15px} input, select{padding:10px;border-radius:8px;border:1px solid red;background:#111;color:#fff}
+
+
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;padding:20px} .card{background:#111;border:1px solid red;border-radius:18px;overflow:hidden;transition:.3s;position:relative} .card:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 0 25px red} .card img{width:100%;height:200px;object-fit:cover} .card-content{padding:15px} .card h2{margin-bottom:8px} .badge{position:absolute;top:10px;left:10px;background:red;color:#000;padding:4px 8px;border-radius:6px;font-size:12px}
+
+
+footer{text-align:center;padding:12px;border-top:2px solid red}
+
+
+/* Fade-in animation */ .card{opacity:0;transform:translateY(20px);animation:fadeIn .6s forwards} @keyframes fadeIn{to{opacity:1;transform:translateY(0)}}
+
+
+</style>
+</head>
+<body><header>🐦 Birds Encyclopedia Pro</header><div class="controls">
+  <input type="text" id="search" placeholder="Search birds...">
+  <select id="category">
+    <option value="all">All Categories</option>
+    <option value="water">Water Birds</option>
+    <option value="prey">Birds of Prey</option>
+    <option value="flightless">Flightless</option>
+    <option value="pet">Pet Birds</option>
+  </select>
+</div><div class="container" id="container"></div><footer>© Birds World Advanced</footer><audio id="chirp" src="https://www.soundjay.com/nature/bird-1.mp3"></audio>
+
+
+<script>
+const birds=[
+{name:"Peacock",cat:"pet",food:"Seeds, insects",desc:"Colorful national bird of India.",img:"https://images.unsplash.com/photo-1591198936750-16d8e15edb9e?w=1200"},
+{name:"Eagle",cat:"prey",food:"Fish, meat",desc:"Powerful predator with sharp vision.",img:"https://images.unsplash.com/photo-1501706362039-c6e13c8c1b4a?w=1200"},
+{name:"Parrot",cat:"pet",food:"Fruits, nuts",desc:"Can mimic human speech.",img:"https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=1200"},
+{name:"Owl",cat:"prey",food:"Rodents",desc:"Night hunter.",img:"https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=1200"},
+{name:"Penguin",cat:"flightless",food:"Fish",desc:"Lives in cold regions.",img:"https://images.unsplash.com/photo-1501706362039-c6e13c8c1b4a?w=1200"},
+{name:"Flamingo",cat:"water",food:"Algae",desc:"Pink bird stands on one leg.",img:"https://images.unsplash.com/photo-1504198458649-3128b932f49b?w=1200"},
+{name:"Duck",cat:"water",food:"Plants",desc:"Common water bird.",img:"https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1200"},
+{name:"Swan",cat:"water",food:"Plants",desc:"Elegant white bird.",img:"https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=1200"},
+{name:"Falcon",cat:"prey",food:"Birds",desc:"Fastest bird.",img:"https://images.unsplash.com/photo-1558980664-10ea6f1d4b54?w=1200"},
+{name:"Ostrich",cat:"flightless",food:"Plants",desc:"Largest bird.",img:"https://images.unsplash.com/photo-1594149929911-78975a43d4f5?w=1200"},
+{name:"Emu",cat:"flightless",food:"Plants",desc:"Second largest bird.",img:"https://images.unsplash.com/photo-1583512603806-077998240c7a?w=1200"},
+{name:"Crow",cat:"pet",food:"Omnivore",desc:"Very intelligent.",img:"https://images.unsplash.com/photo-1501706362039-c6e13c8c1b4a?w=1200"},
+{name:"Pigeon",cat:"pet",food:"Grains",desc:"City bird.",img:"https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1200"},
+{name:"Kingfisher",cat:"water",food:"Fish",desc:"Dives into water.",img:"https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1200"},
+{name:"Pelican",cat:"water",food:"Fish",desc:"Has big pouch.",img:"https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1200"}
+];
+
+
+const container=document.getElementById('container');
+const search=document.getElementById('search');
+const category=document.getElementById('category');
+const chirp=document.getElementById('chirp');
+
+
+function render(){
+  container.innerHTML='';
+  const s=search.value.toLowerCase();
+  const c=category.value;
+  birds.filter(b=> (b.name.toLowerCase().includes(s)) && (c==='all'||b.cat===c))
+  .forEach((b,i)=>{
+    const div=document.createElement('div');
+    div.className='card';
+    div.style.animationDelay=(i*0.05)+'s';
+    div.innerHTML=`
+      <span class='badge'>${b.cat}</span>
+      <img src='${b.img}' alt='${b.name}'>
+      <div class='card-content'>
+        <h2>${b.name}</h2>
+        <p><b>Food:</b> ${b.food}</p>
+        <p>${b.desc}</p>
+      </div>`;
+    div.onclick=()=>{chirp.currentTime=0;chirp.play()};
+    container.appendChild(div);
+  });
+}
+
+
+search.oninput=render;
+category.onchange=render;
+
+
+render();
+</script></body>
+</html>
